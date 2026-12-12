@@ -66,3 +66,16 @@ select{padding:12px;cursor:pointer}
 @media(max-width:560px){main.grid{display:flex;flex-direction:column}aside,#preview{width:100%}#preview{order:-1}header>div{height:62px}header button{padding:0 9px;font-size:11px;gap:5px;height:36px}header .gap-3{gap:6px}strong{font-size:17px}.logo{width:30px;height:30px}.logo svg{width:19px}.hint,#guide,.live{font-size:10px;padding:6px 8px}.hint{bottom:1.5%}.p-4{padding:8px}#samples button{max-width:100px}section{padding:18px}#reset svg{display:none}}
 
 @media(max-width:560px){.hint svg{width:13px;height:13px}.hint{padding:4px 9px}#preview{position:sticky;top:0;z-index:2}#mockup{max-height:45svh;width:auto;margin:auto;max-width:100%}}@media(max-height:520px){#preview{position:relative}#mockup{max-height:none}}
+#sides{display:flex;background:white;border-radius:10px;padding:3px;box-shadow:0 1px 6px #24243510}
+#sides button,#lock{padding:0 14px;height:32px;border:none;font-size:12px;border-radius:7px}
+#lock{height:38px;box-shadow:0 1px 6px #24243510}
+#sides button[aria-pressed=true],#lock[aria-pressed=true]{background:var(--v);color:white}
+#clear{margin-left:auto;font-size:12px;padding:4px 10px}
+#lock[aria-pressed=false] .lucide-lock,#lock[aria-pressed=true] .lucide-lock-open,body.locked #instructions,body:not(.locked) #lockedHint{display:none}
+body.locked #mockup{cursor:default;touch-action:auto}
+:disabled,:disabled canvas,body.locked label{cursor:default;opacity:.58}
+@media(max-width:560px),(min-width:931px) and (max-width:1030px){
+ #guide span{display:none}
+ #guide,#lock{height:34px;font-size:11px;padding:0 9px;gap:5px}
+ #sides button{height:28px;padding:0 10px}
+}

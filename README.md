@@ -2,6 +2,14 @@
 
 Double-click **standalone.html** to work offline. It includes the shirt photographs, Inter font, Lucide icons, Tailwind styles and all app code. Uploaded artwork stays in your browser. Refreshing clears the session.
 
+## Front and back
+
+Switch with **Front** and **Back** above the shirt. The front starts with a sample and the back starts blank. Each side remembers its own image, placement, rotation, white removal, finish and ink settings. Shirt color and print guide are shared. Clear removes artwork on the selected side. Reset restores the current side's print settings and keeps the artwork and garment.
+
+**Lock** freezes both sides, including uploads, gestures, keyboard edits, the guide and reset. You can still switch sides and download either PNG. Select **Unlock** to resume editing. This prevents accidental edits during this session. Refreshing clears the designs and lock.
+
+Choose **Download PNG** once per side. The filename ends in front.png or back.png. Back views simulate a rear neckline and stitching using the original shirt fabric or the custom crewneck drawing.
+
 ## Make a mockup
 
 1. Pick a sample or drop a PNG, JPG, WebP or self-contained SVG on the shirt or upload box. Use the white removal switch for pale backgrounds. It also affects white areas inside a design.
@@ -9,7 +17,7 @@ Double-click **standalone.html** to work offline. It includes the shirt photogra
 3. Drag to move. Scroll over the shirt or adjust Print Size to resize. Focus the preview and press the arrow keys for fine movement. Shift moves ten pixels at a time.
 4. Choose a position or use Center Align to keep the current height. The guide suggests a print area. Artwork exceeding the safe torso rectangle is cropped.
 5. Choose DTG Soft (direct-to-garment), Screen Print or Vintage Wash. Adjust folds and opacity. The preview simulates printing and is not a color proof.
-6. Download PNG saves a 1024 × 1024 mockup without guides. Reset restores settings while keeping the current artwork.
+6. Download PNG saves a 1024 × 1024 mockup without guides.
 
 ## Build and test
 

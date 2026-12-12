@@ -8,7 +8,7 @@
 </div></header>
 <main class="mx-auto grid items-start">
 <aside class="grid gap-4">
-<section><h2><i data-lucide="image"></i>Artwork</h2>
+<section><h2><i data-lucide="image"></i>Artwork<button id="clear">Clear</button></h2>
 <input hidden id="file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
 <button id="drop" class="flex-col w-full"><i data-lucide="cloud-upload"></i><span><b>Upload artwork</b> or drop here</span><small>PNG, JPG, WebP, SVG</small></button>
 <div id="filename" hidden><span class="truncate"></span><button aria-label="Remove upload"><i data-lucide="x"></i></button></div>
@@ -24,8 +24,11 @@
 </section></aside>
 <div id="preview" class="relative overflow-hidden">
 <canvas id="mockup" class="w-full" width="1024" height="1024" aria-label="Shirt preview. Drag artwork to move or use arrow keys." tabindex="0"></canvas>
-<div class="absolute inset-x-0 top-0 flex justify-between items-center p-4 pointer-events-none"><span class="live">Live preview</span><button class="pointer-events-auto" id="guide" aria-pressed="false"><i data-lucide="scan"></i>Print Guide</button></div>
-<div class="hint absolute flex items-center pointer-events-none"><i data-lucide="move"></i>Drag to move<span></span><i data-lucide="mouse"></i>Scroll to resize</div>
+<div class="absolute inset-x-0 top-0 flex justify-between items-center p-4 pointer-events-none"><div id="sides" class="pointer-events-auto" role="group" aria-label="Shirt side"><button id="front" aria-pressed="true">Front</button><button id="back" aria-pressed="false">Back</button></div>
+<div class="flex gap-2 pointer-events-auto">
+<button id="lock" aria-pressed="false" title="Lock both sides"><i data-lucide="lock-open"></i><i data-lucide="lock"></i><span>Lock</span></button><button class="pointer-events-auto" id="guide" aria-label="Print Guide" aria-pressed="false"><i data-lucide="scan"></i><span>Print Guide</span></button></div></div>
+<div id="instructions" class="hint absolute flex items-center pointer-events-none"><i data-lucide="move"></i>Drag to move<span></span><i data-lucide="mouse"></i>Scroll to resize</div>
+<div id="lockedHint" class="hint absolute pointer-events-none"><i data-lucide="lock"></i>Both sides locked</div>
 </div>
 <aside class="grid gap-4">
 <section><h2><i data-lucide="move"></i>Placement</h2>

@@ -1,4 +1,4 @@
-      function drawCustomColorShirt(targetCtx, hexColor) {
+      function drawCustomColorShirt(targetCtx, hexColor, rear=false) {
         // Soft studio backdrop
         const bgGrad = targetCtx.createRadialGradient(512, 460, 120, 512, 512, 740);
         bgGrad.addColorStop(0, "#f1f5f9");
@@ -15,7 +15,7 @@
 
         // T-shirt silhouette path
         const shirtPath = new Path2D(
-          "M 390 142 C 430 185, 594 185, 634 142 " +
+          (rear ? "M390 142 Q512 151 634 142 " : "M 390 142 C 430 185, 594 185, 634 142 ") +
           "L 745 186 L 892 330 L 802 438 L 728 370 L 732 878 " +
           "C 732 888, 724 894, 712 894 L 312 894 C 300 894, 292 888, 292 878 " +
           "L 296 370 L 222 438 L 132 330 L 279 186 Z"
@@ -54,6 +54,9 @@
           targetCtx.fillRect(f.x - f.w, 240, f.w * 2, 660);
         });
 
+        if(rear){
+          rearSeam(targetCtx,390,634,142,9)
+        }else{
         // Inner neck & collar ribbing
         targetCtx.beginPath();
         targetCtx.moveTo(390, 142);
@@ -69,6 +72,7 @@
         targetCtx.strokeStyle = "rgba(255,255,255,0.09)";
         targetCtx.stroke();
 
+        }
         // Sleeve seam lines
         targetCtx.strokeStyle = "rgba(0,0,0,0.14)";
         targetCtx.lineWidth = 2;
@@ -82,3 +86,36 @@
         targetCtx.restore();
       }
 
+
+function rearSeam(g,left,right,top,depth){
+  g.save()
+  for(const [offset,width,color] of [[22,5,'#0001'],[21,1.5,'#0003'],[19,1,'#fff3'],[16,1,'#0002']]){
+    g.beginPath()
+    g.moveTo(left-12,top+offset-6)
+    g.quadraticCurveTo(512,top+depth+offset+9,right+12,top+offset-6)
+    g.strokeStyle=color
+    g.lineWidth=width
+    if(offset===16)g.setLineDash([2,2])
+    g.stroke()
+  }
+  g.restore()
+}
+
+// Render a shallow back collar from the fabric below the front neckline.
+function drawStudioBack(g,photo,black){
+  const [left,right,y,depth]=black?[441,583,183,36]:[426,598,127,42]
+  const patch=surface(),p=patch.getContext('2d')
+  p.drawImage(photo,340,310,344,200,340,y,344,200)
+  p.globalCompositeOperation='destination-in'
+  const mask=p.createRadialGradient(512,y+34,black?92:113,512,y+34,black?139:161)
+  mask.addColorStop(0,'white');mask.addColorStop(1,'transparent')
+  p.fillStyle=mask;p.fillRect(0,0,1024,1024)
+  g.save()
+  g.beginPath()
+  g.moveTo(340,y+32);g.lineTo(left,y)
+  g.quadraticCurveTo(512,y+depth,right,y)
+  g.lineTo(684,y+36);g.lineTo(684,y+200);g.lineTo(340,y+200)
+  g.clip();g.drawImage(patch,0,0)
+  rearSeam(g,left,right,y,depth)
+  g.restore()
+}

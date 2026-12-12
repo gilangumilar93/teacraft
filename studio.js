@@ -3,7 +3,37 @@ const canvas=$('#mockup'),ctx=canvas.getContext('2d'),base=surface(),fabric=surf
 const bg=base.getContext('2d'),ink=layer.getContext('2d'),fold=fabric.getContext('2d')
 const defaults={mode:'white',color:'#344e75',size:100,rotation:0,blend:75,opacity:95,x:512,y:452,finish:0,guide:false,remove:false}
 let state={...defaults},art,source,cache='',drag,timer,version=0
-const presets=[[512,452,100],[512,505,120],[615,359,36]]
+let side='front',locked=false
+const sides={front:state,back:{...defaults}}
+const rearPresets=[[512,452,100],[512,505,120],[512,316,36]]
+const frontPresets=[[512,452,100],[512,505,120],[615,359,36]]
+let presets=frontPresets
+function switchSide(next){
+ if(next===side)return
+ drag=null
+ version++
+ const {mode,color,guide}=state
+ side=next
+ state=Object.assign(sides[side],{mode,color,guide})
+ source=state.image
+ presets=side==='front'?frontPresets:rearPresets
+ const labels=side==='front'?['Center Chest','Full Front','Left Chest']:['Center Back','Full Back','Upper Back']
+ labels.forEach((label,i)=>all('#placements button')[i].lastChild.textContent=label)
+ sync();prepare()
+}
+$('#front').onclick=()=>switchSide('front')
+$('#back').onclick=()=>switchSide('back')
+$('#clear').onclick=()=>choose(null)
+$('#lock').onclick=()=>{
+ locked=!locked
+ drag=null
+ version++
+ document.body.classList.toggle('locked',locked)
+ $('#lock span').textContent=locked?'Unlock':'Lock'
+ $('#lock').title=locked?'Unlock both sides':'Lock both sides'
+ pressed($('#lock'),locked)
+ sync()
+}
 function notify(msg){
  clearTimeout(timer);$('#notice').textContent=msg;$('#notice').hidden=false
  timer=setTimeout(()=>$('#notice').hidden=true,3000)
@@ -30,13 +60,14 @@ function prepare(){
 }
 let light, darkSample
 function garment(){
- const key=state.mode+state.color
+ const key=side+state.mode+state.color
  if(cache===key)return true
- if(state.mode==='custom')drawCustomColorShirt(bg,state.color)
+ if(state.mode==='custom')drawCustomColorShirt(bg,state.color,side==='back')
  else{
   const photo=$('[data-mode='+state.mode+'] img')
   if(!photo.naturalWidth)return false
   bg.drawImage(photo,0,0,1024,1024)
+  if(side==='back')drawStudioBack(bg,photo,state.mode==='black')
  }
  cache=key
  const pixels=bg.getImageData(0,0,1024,1024),d=pixels.data
@@ -92,6 +123,13 @@ ranges.forEach(([key,label,min,max],i)=>{
  box.querySelector('input').oninput=e=>{state[key]=+e.target.value;update()}
 })
 function sync(){
+ pressed($('#front'),side==='front');pressed($('#back'),side==='back')
+ $('#filename').hidden=!state.filename
+ $('#filename span').textContent=state.filename||''
+ all('aside button,aside input,aside select,#reset,#guide').forEach(el=>el.disabled=locked)
+ $('#clear').disabled=locked||!source
+ canvas.setAttribute('aria-label',side+' preview. '+(locked?'Both sides locked.':'Drag artwork to move or use arrow keys.'))
+ $('#download').title='Download '+side+' PNG'
  for(const [key,,min,max] of ranges){
   const input=$('#'+key);input.value=state[key];input.style.setProperty('--p',(state[key]-min)*100/(max-min)+'%')
   $('#'+key+'Value').value=state[key]+(key==='rotation'?'°':'%')
@@ -119,23 +157,25 @@ all('#placements button').forEach((b,i)=>b.onclick=()=>{
  else{[state.x,state.y,state.size]=presets[i];state.rotation=0}
  update()
 })
-$('#reset').onclick=()=>{state={...defaults};sync();prepare();notify('Settings reset')}
+$('#reset').onclick=()=>{Object.assign(state,defaults,{mode:state.mode,color:state.color});sync();prepare();notify('Placement and finish reset')}
 $('#download').onclick=()=>{
  if(!garment())return notify('Shirt image unavailable')
+ const filename='TeeCraft-'+state.mode+'-'+side+'.png'
  render(true)
  canvas.toBlob(blob=>{
   if(!blob)return notify('Could not create PNG')
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='TeeCraft-'+state.mode+'.png';a.click()
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  })
  render()
 }
 function choose(img,name){
- version++;source=img;$('#filename').hidden=!name;$('#filename span').textContent=name||''
+ if(locked)return
+ version++;source=img;state.image=img;state.filename=name
  state.remove=false;sync();prepare()
 }
 async function upload(file){
- if(!file)return
+ if(locked||!file)return
  const id=++version
  if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type))return notify('Choose a PNG, JPG, WebP or SVG image')
  const img=new Image(),url=URL.createObjectURL(file)
@@ -149,7 +189,7 @@ $('#filename button').onclick=()=>choose(null)
 $('#drop').onclick=()=>$('#file').click()
 $('#file').onchange=e=>{upload(e.target.files[0]);e.target.value=''}
 for(const zone of [$('#drop'),$('#preview')]){
- zone.ondragover=e=>{e.preventDefault();zone.classList.add('over')}
+ zone.ondragover=e=>{e.preventDefault();if(!locked)zone.classList.add('over')}
  zone.ondragleave=()=>zone.classList.remove('over')
  zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');upload(e.dataTransfer.files[0])}
 }
@@ -158,20 +198,21 @@ function move(x,y){
  state.x=clamp(Math.round(x),325,699);state.y=clamp(Math.round(y),255,795);update()
 }
 canvas.onpointerdown=e=>{
- if(!art||!e.isPrimary||e.button!==0)return
+ if(locked||!art||!e.isPrimary||e.button!==0)return
  canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:state.x,top:state.y}
 }
 canvas.onpointermove=e=>{
- if(drag?.id!==e.pointerId)return
+ if(locked||drag?.id!==e.pointerId)return
  const k=1024/canvas.clientWidth
  move(drag.left+(e.clientX-drag.x)*k,drag.top+(e.clientY-drag.y)*k)
 }
 canvas.onlostpointercapture=()=>drag=null
 canvas.onwheel=e=>{
- if(e.ctrlKey||!art)return
+ if(locked||e.ctrlKey||!art)return
  e.preventDefault();state.size=clamp(state.size-Math.sign(e.deltaY)*3,20,170);update()
 }
 canvas.onkeydown=e=>{
+ if(locked||!art)return
  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
  if(dir){e.preventDefault();const step=e.shiftKey?10:1;move(state.x+step*dir[0],state.y+step*dir[1])}
 }
@@ -182,5 +223,6 @@ document.fonts.load('900 133px Inter').then(()=>{
   b.title=name;b.setAttribute('aria-label',name);b.append(design);b.onclick=()=>choose(design);$('#samples').append(b)
  })
  if(!version)choose($('#samples canvas'))
+ else sync()
 })
 lucide.createIcons()

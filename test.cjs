@@ -12,7 +12,9 @@ try{
  const png=async()=>{
   const download=p.waitForEvent('download',{timeout:4000})
   await click('#download')
-  const bytes=fs.readFileSync(await (await download).path())
+  const file=await download
+  assert(file.suggestedFilename().endsWith((await p.getAttribute('#back','aria-pressed')==='true'?'back':'front')+'.png'))
+  const bytes=fs.readFileSync(await file.path())
   assert.equal(bytes.readUInt32BE(16),1024);assert.equal(bytes.readUInt32BE(20),1024)
   return bytes
  }
@@ -42,6 +44,38 @@ try{
   await p.waitForFunction(name=>document.querySelector('#filename span').textContent===name,target+'.svg',{timeout:3000})
  }
  await click('#samples button')
+ const front=await png()
+ await click('#back')
+ assert(await p.isDisabled('#clear'))
+ await click('#samples button:nth-child(3)')
+ await click('#placements button:nth-child(3)')
+ await click('#lock')
+ await p.locator('#preview').screenshot({path:'rear.png'})
+ const rear=await png()
+ assert(!front.equals(rear))
+ for(const [id,before] of [['#front',front],['#back',rear]]){
+  await click(id)
+  assert(await p.evaluate(()=>[...document.querySelectorAll('aside button,aside input,aside select,#reset,#guide')].every(el=>el.disabled)))
+  const box=await p.locator('#mockup').boundingBox()
+  await p.mouse.move(box.x+180,box.y+240);await p.mouse.down();await p.mouse.move(box.x+260,box.y+290);await p.mouse.up()
+  await p.mouse.wheel(0,-100)
+  await p.locator('#mockup').press('ArrowRight')
+  await p.dispatchEvent('#mockup','drop',{dataTransfer:await p.evaluateHandle(()=>{
+   const dt=new DataTransfer();dt.items.add(new File(['<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"/>'],'new.svg',{type:'image/svg+xml'}));return dt
+  })})
+  await p.waitForTimeout(120)
+  assert(before.equals(await png()),'locked '+id)
+ }
+ await click('#lock')
+ await click('#clear')
+ assert(!rear.equals(await png()))
+ await click('[data-mode=white]')
+ await p.locator('#preview').screenshot({path:'rearWhite.png'})
+ await click('[data-mode=black]')
+ await p.locator('#preview').screenshot({path:'rearBlack.png'})
+ await click('#front')
+ assert.equal(await p.getAttribute('[data-mode=black]','aria-pressed'),'true')
+ await click('[data-mode=white]')
  for(const width of [1024,768,390,320]){
   await p.setViewportSize({width,height:844})
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width)

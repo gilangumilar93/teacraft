@@ -1,0 +1,8 @@
+node_modules/
+compiled.css
+*.png
+*.zip
+dist/
+.vercel/
+.env*
+PROMPT.md

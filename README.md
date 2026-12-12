@@ -22,4 +22,6 @@ The original TeeCraft archive supplied the garment photos and base crewneck draw
 
 ## Production
 
-The GitHub repository is gilangumilar93/teacraft. Vercel builds the main branch with npm run build. Only the dist directory is published. It contains the browser app, both shirt photos and third-party notices.
+[Launch TeeCraft](https://gilangumilar93.github.io/teacraft/)
+
+GitHub Actions builds every push to main with npm ci and npm run build. GitHub Pages publishes only dist, including the app, both shirt photos and third-party notices.
